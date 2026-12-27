@@ -53,13 +53,13 @@
  "Structural analysis": "Yapısal analiz",
  "Stress analysis of a pressure vessel": "Basınçlı kabın gerilme analizi",
  "Mechanical System Design project, İÜC, Oct 2025 - Jul 2026<br>Advisor: Dr. Murat Bozkurt. Individual work.": "Makine Sistem Tasarımı projesi, İÜC, Eki 2025 - Tem 2026<br>Danışman: Dr. Murat Bozkurt. Bireysel çalışma.",
- "I calculated the stresses of a pressure vessel by hand, built an ANSYS model of the vessel and its bolted head and showed that the head-flange region, not the shell, sets the safety margin.": "Basınçlı bir kabın gerilmelerini elle hesapladım, kabın ve cıvatalı kapağın ANSYS modelini kurdum ve emniyet payını gövdenin değil, kapak-flanş bölgesinin belirlediğini gösterdim.",
+ "I calculated the stresses of a pressure vessel by hand, built an ANSYS model of the vessel and its bolted head and showed that the highest stress is at the nozzle opening, not in the shell.": "Basınçlı bir kabın gerilmelerini elle hesapladım, kabın ve cıvatalı kapağın ANSYS modelini kurdum ve en yüksek gerilmenin gövdede değil, nozul ağzında olduğunu gösterdim.",
  "minimum safety factor (FEA, at the head)": "en düşük emniyet katsayısı (FEA, kapakta)",
  "safety factor of the shell membrane (theory)": "gövde membranının emniyet katsayısı (teori)",
  "worst-case blast safety distance": "en kötü senaryoda patlama güvenlik mesafesi",
  "Equivalent stress, ANSYS Mechanical 2022 R1": "Eşdeğer gerilme, ANSYS Mechanical 2022 R1",
  "Safety factor map": "Emniyet katsayısı haritası",
- "Shell theory against FEA peak values": "Kabuk teorisi ve FEA tepe değerleri",
+ "Shell theory against FEA, shell and nozzle": "Kabuk teorisi ve FEA, gövde ve nozul",
  "Method and details": "Yöntem ve ayrıntılar",
  "Method": "Yöntem",
  "<b>1. Hand calculation</b>Hoop, axial and von Mises stress, radial growth": "<b>1. El hesabı</b>Çevresel, eksenel ve von Mises gerilmesi, radyal genleşme",
@@ -69,11 +69,12 @@
  "Shell r = 450 mm, t = 10 mm, head 12 mm, L = 1600 mm, SA-516 Gr.70, internal pressure 0.597 MPa.": "Gövde r = 450 mm, t = 10 mm, kapak 12 mm, L = 1600 mm, SA-516 Gr.70, iç basınç 0,597 MPa.",
  "What I did": "Ne yaptım",
  "<strong>Calculated</strong> the shell stresses with thin-wall theory, including a radial growth of 0.051 mm.": "Gövde gerilmelerini ve 0,051 mm'lik radyal genleşmeyi ince cidar teorisiyle <strong>hesapladım</strong>.",
- "<strong>Modelled</strong> the vessel and bolted head in ANSYS Mechanical with mesh refinement at the flange and head.": "Kabı ve cıvatalı kapağı flanşta ve kapakta mesh sıklaştırarak ANSYS Mechanical'da <strong>modelledim</strong>.",
- "<strong>Compared</strong> theory with the shell membrane and read the FEA peaks as bending at discontinuities, instead of forcing one number onto both.": "Teoriyi gövde membranıyla <strong>karşılaştırdım</strong> ve FEA tepe değerlerini ikisine tek bir sayı dayatmak yerine süreksizliklerdeki eğilme olarak yorumladım.",
+ "<strong>Modelled</strong> the vessel and bolted head in ANSYS Mechanical, and the nozzle junction in a separate, finer model.": "Kabı ve cıvatalı kapağı ANSYS Mechanical'da, nozul birleşimini daha ince ağlı ayrı bir modelde <strong>modelledim</strong>.",
+ "<strong>Checked</strong> the mesh at three sizes: the nozzle peak changes by 0.02% between the two finest.": "Ağı üç boyutta <strong>kontrol ettim</strong>: nozuldaki tepe değer en ince iki ağ arasında %0,02 değişiyor.",
+ "<strong>Compared</strong> theory with the shell membrane (within 1.3%) and treated the local peak at the nozzle separately.": "Teoriyi gövde membranıyla <strong>karşılaştırdım</strong> (fark en çok %1,3), nozuldaki yerel tepeyi ayrı değerlendirdim.",
  "<strong>Extended</strong> the study with stored energy (isentropic gas), TNT equivalent and Hopkinson-Cranz blast distances. Article in preparation.": "Çalışmayı depolanmış enerji (izentropik gaz), TNT eşdeğeri ve Hopkinson-Cranz patlama mesafeleriyle <strong>genişlettim</strong>. Makale olarak hazırlanıyor.",
  "What I would do next": "Bir sonraki adımda ne yapardım",
- "A mesh independence study at the peak and a minimum-constraint support instead of the fixed base.": "Tepe noktasında mesh bağımsızlık çalışması ve sabit taban yerine minimum kısıtlı mesnet.",
+ "Model the gasket and the bolt preload in the head-flange joint, which is fully bonded in this model.": "Bu modelde tam bağlı olan kapak-flanş birleşimine conta davranışını ve cıvata ön yükünü eklerdim.",
  "Blast safety distance by pressure scenario (V = 1.1 m³)": "Basınç senaryosuna göre patlama güvenlik mesafesi (V = 1,1 m³)",
  "Mesh, refined at the discontinuities": "Süreksizliklerde sıklaştırılmış mesh",
  "Design and manufacturing": "Tasarım ve üretim",
@@ -214,7 +215,7 @@
   "See projects": "Projelere bak",
   "Pressure vessel, rendered from my ANSYS model and coloured by its von Mises result": "Basınçlı kap, ANSYS modelimden render edildi ve von Mises sonucuna göre renklendirildi",
   "Structural analysis, individual, 2025 - 2026": "Yapısal analiz, bireysel, 2025 - 2026",
-  "Hand calculation against an ANSYS model: the head-flange zone, not the shell, sets the safety margin.": "El hesabı ve ANSYS modeli karşılaştırıldı: emniyet payını gövde değil, kapak-flanş bölgesi belirliyor.",
+  "Hand calculation against an ANSYS model: the highest stress is at the nozzle opening, not in the shell.": "El hesabı ve ANSYS modeli karşılaştırıldı: en yüksek gerilme gövdede değil, nozul ağzında.",
   "My part: hand calculation, FE model and its interpretation": "Benim payım: el hesabı, FE modeli ve yorumu",
   "Design and manufacturing, team, 2024 - 2025": "Tasarım ve üretim, takım, 2024 - 2025",
   "Skid landing gear for a 7 kg quadcopter, 10% under the weight target, built and flown.": "7 kg'lık quadkopter için kızaklı iniş takımı, ağırlık hedefinin %10 altında, üretildi ve uçtu.",
@@ -274,8 +275,8 @@
   // attributes and page metadata
   document.querySelectorAll('.cv-link').forEach(l => { l.href = 'Muhammet_Mert_Erdogan_CV_TR.pdf'; });
   document.documentElement.lang = 'tr';
-  document.title = 'Muhammet Mert Erdoğan, Makine Mühendisi';
+  document.title = 'Muhammet Mert Erdoğan, Makine Mühendisi | SolidWorks, ANSYS FEA | İstanbul';
   const d = document.querySelector('meta[name="description"]');
-  if (d) d.content = 'Tasarım, yapısal analiz (FEA) ve üretim üzerine çalışan makine mühendisi. Portfolyo: basınçlı kap FEA ve patlama değerlendirmesi, İHA iniş takımı, çelik hata sınıflandırması.';
+  if (d) d.content = 'İstanbul\'da makine mühendisi, CSWA sertifikalı. SolidWorks ile mekanik tasarım, ANSYS ile yapısal analiz (FEA). Projeler: İHA iniş takımı, Formula Student, basınçlı kap.';
   document.querySelectorAll('.copy').forEach(b => b.dataset.done = 'Kopyalandı');
   const f = document.querySelector('.tl__filters'); if (f) f.setAttribute('aria-label', 'Filtre');})();

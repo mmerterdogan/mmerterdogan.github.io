@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Muhammet Mert Erdoğan, Mechanical Engineer</title>
-<meta name="description" content="Mechanical engineer working on design, structural analysis (FEA) and manufacturing. Portfolio: pressure vessel FEA and burst assessment, UAV landing gear, steel defect classification." />
+<title>Muhammet Mert Erdoğan, Mechanical Engineer | SolidWorks, ANSYS FEA | Istanbul</title>
+<meta name="description" content="Mechanical engineer in Istanbul, CSWA certified. Mechanical design in SolidWorks and structural analysis (FEA) in ANSYS. Projects: UAV landing gear, Formula Student, pressure vessel." />
 <meta name="author" content="Muhammet Mert Erdoğan" />
-<meta property="og:title" content="Muhammet Mert Erdoğan, Mechanical Engineer" />
+<meta property="og:title" content="Muhammet Mert Erdoğan, Mechanical Engineer | SolidWorks, ANSYS FEA" />
 <meta property="og:description" content="Design, structural analysis (FEA) and manufacturing. Engineering portfolio and CV." />
 <meta property="og:image" content="https://mmerterdogan.github.io/assets/img/og-image.jpg?v=2" />
 <meta property="og:image:width" content="1200" />
@@ -220,11 +220,11 @@
     <h2 id="work-h">Projects</h2>
     <div class="cards">
       <a class="card" href="#pressure-vessel" data-case="pressure-vessel">
-        <span class="card__img"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/von-mises.jpg" alt=""></span>
+        <span class="card__img"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/von-mises.jpg?v=2" alt=""></span>
         <span class="card__body">
           <span class="card__k">Structural analysis, individual, 2025 - 2026</span>
           <span class="card__t">Pressure vessel</span>
-          <span class="card__r">Hand calculation against an ANSYS model: the head-flange zone, not the shell, sets the safety margin.</span>
+          <span class="card__r">Hand calculation against an ANSYS model: the highest stress is at the nozzle opening, not in the shell.</span>
           <span class="card__me">My part: hand calculation, FE model and its interpretation</span>
         </span>
       </a>
@@ -268,17 +268,17 @@
       <div><p class="kicker">Structural analysis</p><h2>Stress analysis of a pressure vessel</h2></div>
       <div class="meta">Mechanical System Design project, İÜC, Oct 2025 - Jul 2026<br>Advisor: Dr. Murat Bozkurt. Individual work.</div>
     </div>
-    <p class="lead">I calculated the stresses of a pressure vessel by hand, built an ANSYS model of the vessel and its bolted head and showed that the head-flange region, not the shell, sets the safety margin.</p>
+    <p class="lead">I calculated the stresses of a pressure vessel by hand, built an ANSYS model of the vessel and its bolted head and showed that the highest stress is at the nozzle opening, not in the shell.</p>
     <div class="kpis">
-      <div class="kpi"><b>68.9 MPa</b><span>peak von Mises stress (FEA)</span></div>
+      <div class="kpi"><b>75.0 MPa</b><span>peak von Mises stress (FEA)</span></div>
       <div class="kpi"><b>45.8 m</b><span>worst-case blast safety distance</span></div>
     </div>
     <div class="duo">
-      <figure class="fig fig--hero"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/von-mises.jpg" alt="Von Mises stress map with annotations"></div>
+      <figure class="fig fig--hero"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/von-mises.jpg?v=2" alt="Von Mises stress map with annotations"></div>
         <figcaption>Equivalent stress, ANSYS Mechanical 2022 R1</figcaption></figure>
       <div class="stack">
-        <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/global-vs-local.png" alt="Theory vs FEA stresses"></div>
-          <figcaption>Shell theory against FEA peak values</figcaption></figure>
+        <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/global-vs-local.png?v=2" alt="Theory vs FEA stresses"></div>
+          <figcaption>Shell theory against FEA, shell and nozzle</figcaption></figure>
       </div>
     </div>
   </section>
@@ -300,17 +300,18 @@
           <h3>What I did</h3>
           <ul>
             <li><strong>Calculated</strong> the shell stresses with thin-wall theory, including a radial growth of 0.051 mm.</li>
-            <li><strong>Modelled</strong> the vessel and bolted head in ANSYS Mechanical with mesh refinement at the flange and head.</li>
-            <li><strong>Compared</strong> theory with the shell membrane and read the FEA peaks as bending at discontinuities, instead of forcing one number onto both.</li>
+            <li><strong>Modelled</strong> the vessel and bolted head in ANSYS Mechanical, and the nozzle junction in a separate, finer model.</li>
+            <li><strong>Compared</strong> theory with the shell membrane (within 1.3%) and treated the local peak at the nozzle separately.</li>
+            <li><strong>Checked</strong> the mesh at three sizes: the nozzle peak changes by 0.02% between the two finest.</li>
             <li><strong>Extended</strong> the study with stored energy (isentropic gas), TNT equivalent and Hopkinson-Cranz blast distances. Article in preparation.</li>
           </ul>
           <h3>What I would do next</h3>
-          <p>A mesh independence study at the peak and a minimum-constraint support instead of the fixed base.</p>
+          <p>Model the gasket and the bolt preload in the head-flange joint, which is fully bonded in this model.</p>
         </div>
         <div class="stack">
-          <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/blast-distance.png" alt="Blast safety distance by scenario"></div>
+          <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/blast-distance.png?v=2" alt="Blast safety distance by scenario"></div>
             <figcaption>Blast safety distance by pressure scenario (V = 1.1 m³)</figcaption></figure>
-          <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/mesh.jpg" alt="Mesh"></div>
+          <figure class="fig"><div class="frame"><img loading="lazy" decoding="async" src="assets/img/pressure-vessel/mesh.jpg?v=2" alt="Mesh"></div>
             <figcaption>Mesh, refined at the discontinuities</figcaption></figure>
         </div>
       </div>
@@ -552,7 +553,7 @@
   }), { rootMargin: '-45% 0px -50% 0px' });
   ['work', 'experience', 'about', 'contact'].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
 </script>
-<script src="assets/i18n.js?v=8"></script>
+<script src="assets/i18n.js?v=9"></script>
 <script src="assets/motion.js?v=33"></script>
 <script src="assets/analytics.js?v=3"></script>
 <script data-goatcounter="https://mmerterdogan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
