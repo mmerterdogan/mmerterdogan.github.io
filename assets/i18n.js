@@ -16,6 +16,9 @@
   if (lang !== 'tr') return;
 
   const T = {
+ "Tools you can try": "Deneyebileceğin araçlar",
+ "<a href=\"tools/bracket/\">Parametric bracket explorer</a>: change five dimensions and see mass, deflection and stress predicted from about 200 ANSYS solutions.": "<a href=\"tools/bracket/?lang=tr\">Parametrik braket gezgini</a>: beş ölçüyü değiştir, yaklaşık 200 ANSYS çözümünden tahmin edilen kütle, sehim ve gerilmeyi gör.",
+ "<a href=\"tools/gci/\">Mesh convergence (GCI) calculator</a>: Richardson extrapolation and Grid Convergence Index from three meshes.": "<a href=\"tools/gci/?lang=tr\">Mesh yakınsama (GCI) hesaplayıcı</a>: üç ağdan Richardson ekstrapolasyonu ve Grid Convergence Index.",
  "Work": "Projeler",
  "About": "Hakkımda",
  "Experience": "Deneyim",

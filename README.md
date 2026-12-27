@@ -11,6 +11,7 @@ assets/analytics.js                  GoatCounter events (project views, case ope
 dashboard.html                       visitor dashboard, reads mmerterdogan.goatcounter.com (not linked, noindex)
 assets/i18n.js                       Turkish version (?lang=tr): English text -> Turkish dictionary, runs before motion.js
 assets/img/logos/                    employer and university logos (masks in the site colour)
+tools/bracket, tools/gci             two calculators, built in projects/muhendislik-araclari (do not edit here)
 favicon.svg, robots.txt, sitemap.xml, 404.html, mert-erdogan.vcf, assets/img/og-image.jpg (1200x630 link preview)
 Muhammet_Mert_Erdogan_CV_TR.pdf      Turkish CV, linked when the page is in Turkish
 portfolio.html                       redirect to index.html#work (old links)

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesh convergence (GCI) calculator | Muhammet Mert Erdoğan</title>
+<meta name="description" content="Richardson extrapolation and Grid Convergence Index from three meshes, after Celik et al. 2008.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..900&display=swap" rel="stylesheet">
+<style>
+/* same palette and font as the portfolio site */
+:root{--bg:#121212;--surface:#1a1a1a;--fg:#f2eee6;--dim:#bdb6a8;--gold:#c9a24b;--rule:rgba(242,238,230,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Archivo,'Helvetica Neue',Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;gap:16px;font-size:14px;margin-bottom:28px}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 14px}h2{font-size:20px;margin:34px 0 10px}
+p,li,small{color:var(--dim)}b{color:var(--fg)}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+td,th{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--rule);border-radius:6px}
+input,select{width:100%;padding:8px 10px}button{padding:4px 12px;cursor:pointer}
+input[type=range]{accent-color:var(--gold);padding:0;border:0;background:none}
+output{display:block;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-top:18px}
+label.row{display:grid;grid-template-columns:12rem 1fr 3.5rem;gap:12px;align-items:center;margin:6px 0}
+.no{color:#ff7b72;font-weight:700}.ok{color:#7ee2a0;font-weight:700}.near{color:var(--gold);font-weight:700}
+.wide{overflow-x:auto}
+@media(max-width:560px){label.row{grid-template-columns:1fr 3.5rem}label.row span:first-child{grid-column:1/-1}td,th{font-size:13px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<main>
+<header><a id="home" href="../../#work" data-t="back"></a><a id="lang" href="?lang=tr">TR</a></header>
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<label><span data-t="mode"></span> <select id="mode"><option value="n3"></option><option value="n2"></option><option value="h"></option></select></label>
+<table><tr><th data-t="mesh"></th><th id="what"></th><th data-t="out"></th></tr>
+<tr><td>1</td><td><input class="m" inputmode="decimal"></td><td><input class="f" inputmode="decimal"></td></tr>
+<tr><td>2</td><td><input class="m" inputmode="decimal"></td><td><input class="f" inputmode="decimal"></td></tr>
+<tr><td>3</td><td><input class="m" inputmode="decimal"></td><td><input class="f" inputmode="decimal"></td></tr></table>
+<p><button id="sample" data-t="sample"></button></p>
+<output id="result"></output>
+<p><small data-t="limits"></small></p>
+<script>// Grid Convergence Index after Celik et al. (2008), J. Fluids Eng. 130(7):078001. Three meshes, one output.
+(function (root) {
+  const NOISE = 1e-5, FS = 1.25;
+
+  // Root of p ln r21 = |ln|e32/e21| + q(p)| (eq. 3a-3c). The paper's fixed-point iteration does not converge for some
+  // uneven refinement ratios, so the smallest root is bracketed and bisected instead. NaN when there is none.
+  function observedOrder(e21, e32, r21, r32) {
+    const s = Math.sign(e32 / e21), L = Math.log(Math.abs(e32 / e21));
+    const g = (p) => p * Math.log(r21) - Math.abs(L + Math.log((r21 ** p - s) / (r32 ** p - s)));
+    let lo = 1e-6, flo = g(lo);
+    for (let hi = 0.05; hi <= 30; hi += 0.05) {
+      const fhi = g(hi);
+      if (flo === 0) return lo;
+      if (flo * fhi <= 0) {
+        for (let i = 0; i < 100; i++) {
+          const mid = (lo + hi) / 2, fm = g(mid);
+          if (flo * fm <= 0) hi = mid;
+          else { lo = mid; flo = fm; }
+        }
+        return (lo + hi) / 2;
+      }
+      lo = hi; flo = fhi;
+    }
+    return NaN;
+  }
+
+  // h: representative element sizes (any order), f: the output on each mesh
+  function celik(h, f) {
+    if (h.length < 3 || h.length !== f.length || h.some((x) => !(x > 0)) || f.some((x) => !Number.isFinite(x)))
+      return { cls: "girdi" };
+    const pairs = h.map((x, i) => [x, f[i]]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+    const [[h1, f1], [h2, f2], [h3, f3]] = pairs;
+    const r21 = h2 / h1, r32 = h3 / h2, e21 = f2 - f1, e32 = f3 - f2;
+    const scale = Math.max(Math.abs(f1), Math.abs(f2), Math.abs(f3), 1e-300);
+    const warn = [];
+    if (r21 < 1.0000001 || r32 < 1.0000001) return { cls: "girdi" };
+    if (Math.abs(e21) < NOISE * scale && Math.abs(e32) < NOISE * scale) return { cls: "ayni", ext: f1, gci: 0, r21, r32, warn };
+    if (Math.abs(e21) < NOISE * scale || Math.abs(e32) < NOISE * scale) return { cls: "yetersiz", r21, r32, warn };
+    if (r21 < 1.3 || r32 < 1.3) warn.push("ratio");
+    const R = e21 / e32;
+    if (R <= -1 || R >= 1) return { cls: "iraksak", r21, r32, warn };
+    const p = observedOrder(e21, e32, r21, r32);
+    if (!(p > 0)) return { cls: "yetersiz", r21, r32, warn };
+    if (p < 0.5) warn.push("lowp");
+    if (p > 6) warn.push("highp");
+    const ext = (r21 ** p * f1 - f2) / (r21 ** p - 1);
+    const gci = (FS * Math.abs((f1 - f2) / f1)) / (r21 ** p - 1) * 100;
+    const gciCoarse = (FS * Math.abs((f2 - f3) / f2)) / (r32 ** p - 1) * 100;
+    const ratio = gci > 0 ? gciCoarse / (r21 ** p * gci) : null;
+    const monotone = R > 0;
+    const asym = monotone && ratio !== null && Math.abs(ratio - 1) <= 0.25;
+    return { cls: asym ? "asimptotik" : monotone ? "monoton" : "salinimli", p, ext, gci, gciCoarse, ratio, r21, r32, warn };
+  }
+
+  const sizeFromCount = (n, dim) => n.map((x) => x ** (-1 / dim));
+  const api = { celik, sizeFromCount };
+  if (typeof module !== "undefined") module.exports = api;
+  else root.gci = api;
+})(this);
+</script>
+<script>
+const TEXT = {
+  back: ["← Portfolio", "← Portfolyo"],
+  title: ["Mesh convergence (GCI) calculator", "Mesh yakınsama (GCI) hesaplayıcı"],
+  intro: ["Enter the same output from three meshes to get the Richardson extrapolation and the Grid Convergence Index (Celik et al., 2008, <i>J. Fluids Eng.</i> 130(7):078001). Nothing you type leaves your browser.",
+    "Üç ağda aynı çıktıyı ver: Richardson ekstrapolasyonu ve Grid Convergence Index hesaplanır (Celik ve ark., 2008, <i>J. Fluids Eng.</i> 130(7):078001). Yazdıkların tarayıcıdan çıkmaz."],
+  mode: ["Mesh given as", "Ağ bilgisi"], n3: ["Element count, 3D model", "Eleman sayısı, 3B model"],
+  n2: ["Element count, 2D model", "Eleman sayısı, 2B model"], h: ["Representative element size", "Temsili eleman boyu"],
+  mesh: ["Mesh", "Ağ"], count: ["Element count", "Eleman sayısı"], size: ["Element size", "Eleman boyu"],
+  out: ["Output (deflection, stress, ...)", "Çıktı (sehim, gerilme, ...)"],
+  sample: ["Fill in the example from the paper", "Makaledeki örneği doldur"],
+  limits: ["GCI estimates discretisation error only. It says nothing about whether the model, boundary conditions or material are right. A stress peak that keeps growing is usually a singularity.",
+    "GCI yalnız ayrıklaştırma hatasını tahmin eder. Modelin, sınır koşullarının ya da malzemenin doğruluğunu göstermez. Büyümeye devam eden gerilme tepesi çoğunlukla tekilliktir."],
+  fill: ["Fill in all six boxes.", "Altı kutuyu da doldur."],
+  girdi: ["The three meshes must differ and be larger than zero.", "Üç ağ farklı olmalı ve sıfırdan büyük olmalı."],
+  asimptotik: ["Monotonic and close to the asymptotic range.", "Monoton ve asimptotik bölgeye yakın."],
+  monoton: ["Monotonic, but the asymptotic range is not confirmed: try a finer mesh.", "Monoton, ama asimptotik bölge doğrulanamadı: daha ince ağ dene."],
+  salinimli: ["Oscillatory convergence: read with caution and add a fourth mesh.", "Salınımlı yakınsama: ihtiyatla oku, dördüncü ağ ekle."],
+  iraksak: ["Divergent: the value does not settle as the mesh is refined. No GCI.", "Iraksak: ağ inceldikçe değer oturmuyor. GCI verilemez."],
+  ayni: ["All three meshes give the same value. Check that the value is meaningful.", "Üç ağ aynı değeri veriyor. Değerin anlamlı olduğunu kontrol et."],
+  yetersiz: ["No order can be computed from these values: space the meshes further apart.", "Bu değerlerden mertebe hesaplanamıyor: ağ aralığını artır."],
+  ratio: ["A refinement ratio below 1.3 makes p noisy.", "Ağ oranı 1,3'ten küçükse p gürültülü olur."],
+  lowp: ["Very low observed order: far from the asymptotic range, or a singularity.", "Gözlenen mertebe çok düşük: asimptotik bölgeden uzak ya da tekillik."],
+  highp: ["Observed order above 6 may be accidental: add a fourth mesh.", "6'dan büyük mertebe tesadüfi olabilir: dördüncü ağ ekle."],
+  p: ["Observed order p", "Gözlenen mertebe p"], ext: ["Extrapolated value", "Ekstrapole değer"], gci: ["Fine-mesh GCI", "İnce ağ GCI"],
+  r: ["Refinement ratios", "Ağ oranları"],
+};
+// English unless ?lang=tr (or the choice saved by the portfolio site)
+const params = new URLSearchParams(location.search);
+let lang = params.get("lang");
+try { if (lang) localStorage.setItem("lang", lang); else lang = localStorage.getItem("lang"); } catch (e) {}
+lang = lang === "tr" ? "tr" : "en";
+document.documentElement.lang = lang;
+const t = (key) => TEXT[key][lang === "tr" ? 1 : 0];
+const fmt = (x, d, min = 0) => x.toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", {minimumFractionDigits: min, maximumFractionDigits: d});
+function translate() {
+  document.querySelectorAll("[data-t]").forEach((e) => (e.innerHTML = t(e.dataset.t)));
+  document.title = t("title") + " | Muhammet Mert Erdoğan";
+  const sw = document.getElementById("lang");
+  sw.textContent = lang === "tr" ? "EN" : "TR";
+  sw.href = "?lang=" + (lang === "tr" ? "en" : "tr");
+  document.getElementById("home").href = "../../?lang=" + lang + "#work";
+}
+
+translate();
+const $ = (s) => [...document.querySelectorAll(s)];
+const mode = document.getElementById("mode"), result = document.getElementById("result");
+[...mode.options].forEach((o) => (o.textContent = t(o.value)));
+const num = (el) => (el.value.trim() ? Number(el.value.replace(",", ".")) : NaN);
+function run() {
+  document.getElementById("what").textContent = t(mode.value === "h" ? "size" : "count");
+  const m = $(".m").map(num), f = $(".f").map(num);
+  if ([...m, ...f].some(Number.isNaN)) { result.textContent = t("fill"); return; }
+  const r = gci.celik(mode.value === "h" ? m : gci.sizeFromCount(m, mode.value === "n2" ? 2 : 3), f);
+  const lines = [t(r.cls)];
+  if (r.p !== undefined) lines.push(t("p") + " = " + fmt(r.p, 2), t("ext") + " = " + fmt(r.ext, 6),
+    t("gci") + " = " + fmt(r.gci, 2) + " %", t("r") + " = " + fmt(r.r21, 2) + " / " + fmt(r.r32, 2));
+  lines.push(...(r.warn || []).map(t));
+  result.replaceChildren(...lines.map((l) => Object.assign(document.createElement("div"), {textContent: l})));
+}
+document.getElementById("sample").onclick = () => {
+  mode.value = "n2";
+  [18000, 8000, 4500, 6.063, 5.972, 5.863].forEach((v, i) => ($(".m").concat($(".f"))[i].value = v));
+  run();
+};
+document.addEventListener("input", run);
+run();
+</script>
+
+</main>
+<script data-goatcounter="https://mmerterdogan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
