@@ -51,7 +51,8 @@ label.row{display:grid;grid-template-columns:12rem 1fr 3.5rem;gap:12px;align-ite
   // uneven refinement ratios, so the smallest root is bracketed and bisected instead. NaN when there is none.
   function observedOrder(e21, e32, r21, r32) {
     const s = Math.sign(e32 / e21), L = Math.log(Math.abs(e32 / e21));
-    const g = (p) => p * Math.log(r21) - Math.abs(L + Math.log((r21 ** p - s) / (r32 ** p - s)));
+    const q = (p) => L + Math.log((r21 ** p - s) / (r32 ** p - s));
+    const g = (p) => p * Math.log(r21) - (s > 0 ? q(p) : Math.abs(q(p)));
     let lo = 1e-6, flo = g(lo);
     for (let hi = 0.05; hi <= 30; hi += 0.05) {
       const fhi = g(hi);
@@ -83,18 +84,16 @@ label.row{display:grid;grid-template-columns:12rem 1fr 3.5rem;gap:12px;align-ite
     if (Math.abs(e21) < NOISE * scale || Math.abs(e32) < NOISE * scale) return { cls: "yetersiz", r21, r32, warn };
     if (r21 < 1.3 || r32 < 1.3) warn.push("ratio");
     const R = e21 / e32;
-    if (R <= -1 || R >= 1) return { cls: "iraksak", r21, r32, warn };
+    // unequal ratios shift the limit: monotonic differences shrink towards the fine mesh only if R < ln r21 / ln r32
+    if (R <= -1 || (R > 0 && R >= Math.log(r21) / Math.log(r32) - 1e-12)) return { cls: "iraksak", r21, r32, warn };
     const p = observedOrder(e21, e32, r21, r32);
     if (!(p > 0)) return { cls: "yetersiz", r21, r32, warn };
     if (p < 0.5) warn.push("lowp");
     if (p > 6) warn.push("highp");
     const ext = (r21 ** p * f1 - f2) / (r21 ** p - 1);
     const gci = (FS * Math.abs((f1 - f2) / f1)) / (r21 ** p - 1) * 100;
-    const gciCoarse = (FS * Math.abs((f2 - f3) / f2)) / (r32 ** p - 1) * 100;
-    const ratio = gci > 0 ? gciCoarse / (r21 ** p * gci) : null;
-    const monotone = R > 0;
-    const asym = monotone && ratio !== null && Math.abs(ratio - 1) <= 0.25;
-    return { cls: asym ? "asimptotik" : monotone ? "monoton" : "salinimli", p, ext, gci, gciCoarse, ratio, r21, r32, warn };
+    // with three meshes p is fitted to the same three points, so nothing here can confirm the asymptotic range
+    return { cls: R > 0 ? "monoton" : "salinimli", p, ext, gci, r21, r32, warn };
   }
 
   const sizeFromCount = (n, dim) => n.map((x) => x ** (-1 / dim));
@@ -118,8 +117,8 @@ const TEXT = {
     "GCI yalnız ayrıklaştırma hatasını tahmin eder. Modelin, sınır koşullarının ya da malzemenin doğruluğunu göstermez. Büyümeye devam eden gerilme tepesi çoğunlukla tekilliktir."],
   fill: ["Fill in all six boxes.", "Altı kutuyu da doldur."],
   girdi: ["The three meshes must differ and be larger than zero.", "Üç ağ farklı olmalı ve sıfırdan büyük olmalı."],
-  asimptotik: ["Monotonic and close to the asymptotic range.", "Monoton ve asimptotik bölgeye yakın."],
-  monoton: ["Monotonic, but the asymptotic range is not confirmed: try a finer mesh.", "Monoton, ama asimptotik bölge doğrulanamadı: daha ince ağ dene."],
+  monoton: ["Monotonic convergence. Three meshes cannot confirm the asymptotic range: check with a fourth, finer mesh.",
+    "Monoton yakınsama. Üç ağ asimptotik bölgeyi doğrulayamaz: dördüncü, daha ince bir ağla kontrol et."],
   salinimli: ["Oscillatory convergence: read with caution and add a fourth mesh.", "Salınımlı yakınsama: ihtiyatla oku, dördüncü ağ ekle."],
   iraksak: ["Divergent: the value does not settle as the mesh is refined. No GCI.", "Iraksak: ağ inceldikçe değer oturmuyor. GCI verilemez."],
   ayni: ["All three meshes give the same value. Check that the value is meaningful.", "Üç ağ aynı değeri veriyor. Değerin anlamlı olduğunu kontrol et."],
